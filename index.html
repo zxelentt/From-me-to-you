@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year, my love</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --night:#1b1446; --plum:#4a2367; --rose:#ff8fab; --gold:#ffd56b; --snow:#fff6fb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Karla,sans-serif; color:var(--snow); text-align:center;
+         background:linear-gradient(var(--night),var(--plum)) fixed; overflow-x:hidden; }
+  canvas { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  section { min-height:90vh; display:flex; flex-direction:column; align-items:center;
+            justify-content:center; gap:1.4rem; padding:3rem 1.2rem; }
+  h1 { font:700 clamp(2.8rem,11vw,6.5rem)/1.05 Fraunces,serif; }
+  h2 { font:italic 400 clamp(1.8rem,6vw,2.8rem) Fraunces,serif; }
+  p { max-width:34rem; line-height:1.7; font-size:1.1rem; }
+  #clock { font:700 clamp(2rem,9vw,4rem) Fraunces,serif; color:var(--gold); font-variant-numeric:tabular-nums; }
+  button { font:700 1rem Karla,sans-serif; padding:.85rem 1.6rem; border:0; border-radius:99px;
+           background:var(--rose); color:var(--night); cursor:pointer; }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+  #letter { display:none; background:var(--snow); color:var(--night); padding:2rem;
+            border-radius:6px; transform:rotate(-1deg); text-align:left; white-space:pre-line; }
+  #reason { min-height:4.5em; font:400 1.5rem Fraunces,serif; }
+  input { font:1rem Karla,sans-serif; padding:.85rem 1.2rem; border-radius:99px; border:0; width:min(22rem,100%); }
+  .lantern { position:fixed; bottom:-90px; z-index:4; background:var(--gold); color:var(--night);
+             padding:1rem .8rem; border-radius:45% 45% 25% 25%; max-width:11rem; overflow-wrap:anywhere;
+             box-shadow:0 0 35px var(--gold); animation:rise 9s ease-in forwards; }
+  @keyframes rise { to { transform:translateY(-120vh); opacity:.2; } }
+  #ask { position:relative; min-height:9rem; width:min(24rem,100%); }
+  #yes, #no { position:absolute; top:1rem; transition:all .25s; }
+  #yes { left:12%; } #no { left:60%; background:var(--snow); }
+  #light { display:flex; flex-direction:column; gap:.7rem; padding:.9rem; border-radius:99px; background:#0d0a26; }
+  #light:focus-visible { outline:3px solid var(--gold); }
+  #light span { width:3.6rem; height:3.6rem; border-radius:50%; opacity:.2; transition:.3s; }
+  #light span:nth-child(1) { background:#ff4d5e; }
+  #light span:nth-child(2) { background:#ffc53d; }
+  #light span:nth-child(3) { background:#46e08a; }
+  #light.red span:nth-child(1) { opacity:1; box-shadow:0 0 30px #ff4d5e; }
+  #redline { min-height:5em; font:italic 400 1.6rem/1.5 Fraunces,serif; }
+  .row { display:flex; flex-wrap:wrap; justify-content:center; gap:.8rem; }
+  .say { min-height:3.5em; font:400 1.4rem/1.5 Fraunces,serif; }
+  .float { position:fixed; bottom:-3rem; z-index:6; font-size:2rem; pointer-events:none; animation:rise 4s ease-in forwards; }
+  #arena { position:relative; width:min(24rem,100%); height:16rem; border:2px dashed var(--rose); border-radius:1rem; }
+  #heart { position:absolute; left:42%; top:38%; background:none; font-size:2.6rem; padding:.3rem; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<section>
+  <h2 id="hello">Hey you ❤️</h2>
+  <h1 id="title">It’s almost 2027</h1>
+  <div id="clock"></div>
+  <p id="hint">Tap anywhere to set off fireworks.</p>
+  <button id="peek">Celebrate now</button>
+</section>
+
+<section>
+  <h2>I wrote you something</h2>
+  <button id="open">💌 Open your letter</button>
+  <div id="letter"><p id="typed"></p></div>
+</section>
+
+<section>
+  <h2>Why you’re my favourite person</h2>
+  <p id="reason">Press the button. There’s more than one.</p>
+  <button id="more">Tell me a reason</button>
+</section>
+
+<section>
+  <h2>Make a wish for 2027</h2>
+  <p>Type it and send it up into the sky.</p>
+  <input id="wish" maxlength="60" placeholder="I wish…" aria-label="Your wish">
+  <button id="send">Release lantern</button>
+</section>
+
+<section>
+  <h2>About red lights</h2>
+  <button id="light" aria-label="Turn the light red"><span></span><span></span><span></span></button>
+  <p id="redline" aria-live="polite">Tap the light.</p>
+</section>
+
+<section>
+  <h2>Little surprises</h2>
+  <div class="row">
+    <button id="hug">Send me a hug 🤗</button>
+    <button id="meter">Love meter 💘</button>
+    <button id="coupon">Win a coupon 🎟️</button>
+  </div>
+  <p class="say" id="fun" aria-live="polite">Pick one, princess.</p>
+  <h2>Open when…</h2>
+  <div class="row">
+    <button data-note="Come here. You don’t have to explain anything. I’m on your side, always.">You’re sad</button>
+    <button data-note="I’m probably missing you too. Call me.">You miss me</button>
+    <button data-note="Close your eyes and picture my arms around you. Sleep well, princess.">You can’t sleep</button>
+    <button data-note="Remember who you are: beautiful, strong and so loved.">You doubt yourself</button>
+  </div>
+  <p class="say" id="note" aria-live="polite"></p>
+</section>
+
+<section>
+  <h2>Catch my heart</h2>
+  <p id="score" aria-live="polite">Tap it 5 times to win a prize.</p>
+  <div id="arena"><button id="heart" aria-label="Catch the heart">💖</button></div>
+</section>
+
+<section>
+  <h2>One last question</h2>
+  <p id="question">Will you spend 2027 with me?</p>
+  <div id="ask"><button id="yes">Yes</button><button id="no">No</button></div>
+</section>
+
+<script>
+// ===== CHANGE THESE =====
+const HER_NAME = "Mimi";   // e.g. "Sara"
+const YOUR_NAME = "Biosudar 👑";  // e.g. "Alex"
+const LETTER = "My beautiful princess,\n\nYou are the light to my future, every event, every occasion that led us here, I’m very grateful for it. You are the first person I’d come looking for in a room full of people.\n\nI’d look past every face and every bit of noise until I found yours, and then I could breathe again. You make ordinary days feel like something worth remembering. When something good happens, you’re who I want to tell. When something hard happens, you’re who I want beside me.\n\nThank you for your patience, your laugh, your soft heart and the way you make me want to be better. In 2027 I want more slow mornings, more silly jokes, more long conversations and more of you. I’ll keep choosing you, on the easy days and on the difficult ones.\n\nI don’t need every day to be perfect. I just want the chance to share them with you. The exciting ones, the boring ones, the ones where we laugh until it hurts and the ones where all you need is someone to sit quietly beside you.\n\nI want to celebrate your wins as loudly as if they were my own. I want to remind you how special you are on the days you forget. And if you ever feel like the world is too much, I hope you know you can always come to me.\n\nYou deserve to be loved gently, patiently and out loud. I may not always find the perfect words, but I will keep trying, because you are worth all of them.\n\nSo here’s to us, my princess. To the memories we already have, and to all the ones still waiting for us.\n\nHappy New Year, Mimi. You’re my favourite part of every year you’re in.";
+const REASONS = [
+ "You make the room brighter.",
+ "You’re my calm when things get loud.",
+ "You feel like home.",
+ "You’re my best friend too.",
+ "You make me want to be better.",
+ "You believe in me.",
+ "I can be silly with you.",
+ "I can be quiet with you.",
+ "You turn bad days around.",
+ "You make waiting feel short.",
+ "Even waiting in a queue is nicer with you.",
+ "You’re the first person I want to tell things.",
+ "You’re the last person I want to say goodnight to.",
+ "You make small things matter.",
+ "You’re beautiful inside and out.",
+ "You make me feel chosen.",
+ "You make me proud.",
+ "You’re worth every effort.",
+ "You make the future exciting.",
+ "You’re my princess.",
+ "You make time fly.",
+ "You’re easy to love.",
+ "You make me laugh at myself.",
+ "You notice the little things.",
+ "You make my heart feel safe.",
+ "You’re my favourite notification.",
+ "You’re my favourite hello.",
+ "You’re my hardest goodbye.",
+ "You make any place a good place.",
+ "You’re the person I look for in a crowd.",
+ "I love your smile.",
+ "I love your laugh.",
+ "I love your eyes.",
+ "I love your voice.",
+ "I love your kindness.",
+ "I love your patience.",
+ "I love your soft heart.",
+ "I love your silly side.",
+ "I love your honesty.",
+ "I love your courage.",
+ "I love your hugs.",
+ "I love your warmth.",
+ "I love the way you say my name.",
+ "I love the way you look at me.",
+ "I love the way you care.",
+ "I love the way you listen.",
+ "I love your little expressions.",
+ "I love your sense of humour.",
+ "I love your gentle nature.",
+ "I love your strength.",
+ "I never get tired of your smile.",
+ "I never get tired of your laugh.",
+ "I never get tired of your eyes.",
+ "I never get tired of your voice.",
+ "I never get tired of your kindness.",
+ "I never get tired of your patience.",
+ "I never get tired of your soft heart.",
+ "I never get tired of your silly side.",
+ "I never get tired of your honesty.",
+ "I never get tired of your courage.",
+ "I never get tired of your hugs.",
+ "I never get tired of your warmth.",
+ "I never get tired of the way you say my name.",
+ "I never get tired of the way you look at me.",
+ "I never get tired of the way you care.",
+ "I never get tired of the way you listen.",
+ "I never get tired of your little expressions.",
+ "I never get tired of your sense of humour.",
+ "I never get tired of your gentle nature.",
+ "I never get tired of your strength.",
+ "I’d miss your smile in a heartbeat.",
+ "I’d miss your laugh in a heartbeat.",
+ "I’d miss your eyes in a heartbeat.",
+ "I’d miss your voice in a heartbeat.",
+ "I’d miss your kindness in a heartbeat.",
+ "I’d miss your patience in a heartbeat.",
+ "I’d miss your soft heart in a heartbeat.",
+ "I’d miss your silly side in a heartbeat.",
+ "I’d miss your honesty in a heartbeat.",
+ "I’d miss your courage in a heartbeat.",
+ "I’d miss your hugs in a heartbeat.",
+ "I’d miss your warmth in a heartbeat.",
+ "I’d miss the way you say my name in a heartbeat.",
+ "I’d miss the way you look at me in a heartbeat.",
+ "I’d miss the way you care in a heartbeat.",
+ "I’d miss the way you listen in a heartbeat.",
+ "I’d miss your little expressions in a heartbeat.",
+ "I’d miss your sense of humour in a heartbeat.",
+ "I’d miss your gentle nature in a heartbeat.",
+ "I’d miss your strength in a heartbeat.",
+ "I’m grateful for your smile.",
+ "I’m grateful for your laugh.",
+ "I’m grateful for your eyes.",
+ "I’m grateful for your voice.",
+ "I’m grateful for your kindness.",
+ "I’m grateful for your patience.",
+ "I’m grateful for your soft heart.",
+ "I’m grateful for your silly side.",
+ "I’m grateful for your honesty.",
+ "I’m grateful for your courage.",
+ "I’m grateful for your hugs.",
+ "I’m grateful for your warmth.",
+ "I’m grateful for the way you say my name.",
+ "I’m grateful for the way you look at me.",
+ "I’m grateful for the way you care.",
+ "I’m grateful for the way you listen.",
+ "I’m grateful for your little expressions.",
+ "I’m grateful for your sense of humour.",
+ "I’m grateful for your gentle nature.",
+ "I’m grateful for your strength.",
+ "I still get butterflies over your smile.",
+ "I still get butterflies over your laugh.",
+ "I still get butterflies over your eyes.",
+ "I still get butterflies over your voice.",
+ "I still get butterflies over your kindness.",
+ "I still get butterflies over your patience.",
+ "I still get butterflies over your soft heart.",
+ "I still get butterflies over your silly side.",
+ "I still get butterflies over your honesty.",
+ "I still get butterflies over your courage.",
+ "I still get butterflies over your hugs.",
+ "I still get butterflies over your warmth.",
+ "I still get butterflies over the way you say my name.",
+ "I still get butterflies over the way you look at me.",
+ "I still get butterflies over the way you care.",
+ "I still get butterflies over the way you listen.",
+ "I still get butterflies over your little expressions.",
+ "I still get butterflies over your sense of humour.",
+ "I still get butterflies over your gentle nature.",
+ "I still get butterflies over your strength.",
+ "Nothing compares to your smile.",
+ "Nothing compares to your laugh.",
+ "Nothing compares to your eyes.",
+ "Nothing compares to your voice.",
+ "Nothing compares to your kindness.",
+ "Nothing compares to your patience.",
+ "Nothing compares to your soft heart.",
+ "Nothing compares to your silly side.",
+ "Nothing compares to your honesty.",
+ "Nothing compares to your courage.",
+ "Nothing compares to your hugs.",
+ "Nothing compares to your warmth.",
+ "Nothing compares to the way you say my name.",
+ "Nothing compares to the way you look at me.",
+ "Nothing compares to the way you care.",
+ "Nothing compares to the way you listen.",
+ "Nothing compares to your little expressions.",
+ "Nothing compares to your sense of humour.",
+ "Nothing compares to your gentle nature.",
+ "Nothing compares to your strength.",
+ "I think about your smile all day.",
+ "I think about your laugh all day.",
+ "I think about your eyes all day.",
+ "I think about your voice all day.",
+ "I think about your kindness all day.",
+ "I think about your patience all day.",
+ "I think about your soft heart all day.",
+ "I think about your silly side all day.",
+ "I think about your honesty all day.",
+ "I think about your courage all day.",
+ "I think about your hugs all day.",
+ "I think about your warmth all day.",
+ "I think about the way you say my name all day.",
+ "I think about the way you look at me all day.",
+ "I think about the way you care all day.",
+ "I think about the way you listen all day.",
+ "I think about your little expressions all day.",
+ "I think about your sense of humour all day.",
+ "I think about your gentle nature all day.",
+ "I think about your strength all day.",
+ "My year is better because of your smile.",
+ "My year is better because of your laugh.",
+ "My year is better because of your eyes.",
+ "My year is better because of your voice.",
+ "My year is better because of your kindness.",
+ "My year is better because of your patience.",
+ "My year is better because of your soft heart.",
+ "My year is better because of your silly side.",
+ "My year is better because of your honesty.",
+ "My year is better because of your courage.",
+ "My year is better because of your hugs.",
+ "My year is better because of your warmth.",
+ "My year is better because of the way you say my name.",
+ "My year is better because of the way you look at me.",
+ "My year is better because of the way you care.",
+ "My year is better because of the way you listen.",
+ "My year is better because of your little expressions.",
+ "My year is better because of your sense of humour.",
+ "My year is better because of your gentle nature.",
+ "My year is better because of your strength.",
+ "I want another year of your smile.",
+ "I want another year of your laugh.",
+ "I want another year of your eyes.",
+ "I want another year of your voice.",
+ "I want another year of your kindness.",
+ "I want another year of your patience.",
+ "I want another year of your soft heart.",
+ "I want another year of your silly side.",
+ "I want another year of your honesty.",
+ "I want another year of your courage.",
+ "I want another year of your hugs.",
+ "I want another year of your warmth.",
+ "I want another year of the way you say my name.",
+ "I want another year of the way you look at me.",
+ "I want another year of the way you care.",
+ "I want another year of the way you listen.",
+ "I want another year of your little expressions.",
+ "I want another year of your sense of humour.",
+ "I want another year of your gentle nature.",
+ "I want another year of your strength.",
+ "I fell for your smile.",
+ "I fell for your laugh.",
+ "I fell for your eyes.",
+ "I fell for your voice.",
+ "I fell for your kindness.",
+ "I fell for your patience.",
+ "I fell for your soft heart.",
+ "I fell for your silly side.",
+ "I fell for your honesty.",
+ "I fell for your courage.",
+ "I fell for your hugs.",
+ "I fell for your warmth.",
+ "I fell for the way you say my name.",
+ "I fell for the way you look at me.",
+ "I fell for the way you care.",
+ "I fell for the way you listen.",
+ "I fell for your little expressions.",
+ "I fell for your sense of humour.",
+ "I fell for your gentle nature.",
+ "I fell for your strength."
+];
+// ========================
+
+const $ = id => document.getElementById(id);
+if (HER_NAME) $("hello").textContent = "Hey " + HER_NAME + " ❤️";
+
+// Countdown (uses the clock on her device)
+const midnight = new Date(2027, 0, 1).getTime();
+let celebrated = false;
+function celebrate() {
+  $("title").textContent = "Happy New Year!";
+  for (let i = 0; i < 8; i++) setTimeout(() => boom(Math.random()*innerWidth, Math.random()*innerHeight*.6), i*300);
+}
+function tick() {
+  const left = midnight - Date.now();
+  if (left <= 0) {
+    $("clock").textContent = "Welcome, 2027 🎉";
+    $("peek").textContent = "More fireworks";
+    if (!celebrated) { celebrated = true; celebrate(); }
+    return;
+  }
+  const s = Math.floor(left/1000), d = Math.floor(s/86400);
+  const hms = [Math.floor(s/3600)%24, Math.floor(s/60)%60, s%60].map(n => String(n).padStart(2,"0")).join(":");
+  $("clock").textContent = (d ? d + "d " : "") + hms;
+}
+
+// Fireworks
+const canvas = $("sky"), ctx = canvas.getContext("2d");
+let sparks = [];
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener("resize", resize); resize();
+function boom(x, y) {
+  const hue = Math.random()*360;
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random()*Math.PI*2, v = Math.random()*5 + 1;
+    sparks.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, hue });
+  }
+}
+(function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  sparks = sparks.filter(p => p.life > 0);
+  for (const p of sparks) {
+    p.x += p.vx; p.y += p.vy; p.vy += .05; p.life -= .014;
+    ctx.fillStyle = `hsla(${p.hue},100%,70%,${Math.max(p.life,0)})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+addEventListener("pointerdown", e => { if (!e.target.closest("button,input")) boom(e.clientX, e.clientY); });
+$("peek").onclick = celebrate;
+tick(); setInterval(tick, 1000);
+
+// Letter
+$("open").onclick = () => {
+  $("open").style.display = "none";
+  $("letter").style.display = "block";
+  const text = LETTER + (YOUR_NAME ? "\n\nLove, " + YOUR_NAME : "\n\nLove, me");
+  let i = 0;
+  const t = setInterval(() => { $("typed").textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(t); }, 30);
+};
+
+// Reasons
+let r = 0;
+$("more").onclick = () => { $("reason").textContent = "#" + (r % REASONS.length + 1) + " of " + REASONS.length + ": " + REASONS[r++ % REASONS.length]; boom(innerWidth/2, innerHeight/3); };
+
+// Wish lantern
+function release() {
+  const text = $("wish").value.trim();
+  if (!text) { $("wish").focus(); return; }
+  const el = document.createElement("div");
+  el.className = "lantern"; el.textContent = text;
+  el.style.left = Math.random()*60 + 10 + "%";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 9000);
+  $("wish").value = "";
+}
+$("send").onclick = release;
+$("wish").onkeydown = e => { if (e.key === "Enter") release(); };
+
+// Red light
+$("light").onclick = () => {
+  $("light").classList.add("red");
+  $("redline").textContent = "I used to hate red lights and traffic, but it’s not so bad when it comes to taking you home.";
+};
+
+// Little surprises
+function shower(icon) {
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement("span");
+    el.className = "float"; el.textContent = icon;
+    el.style.left = Math.random()*90 + "%"; el.style.animationDelay = Math.random() + "s";
+    document.body.appendChild(el); setTimeout(() => el.remove(), 5200);
+  }
+}
+let hugs = 0, love = 0, caught = 0;
+$("hug").onclick = () => { $("fun").textContent = "Hugs sent: " + ++hugs + ". I owe you every one in person."; shower("🤗"); };
+$("meter").onclick = () => {
+  love = love ? love * 10 : 100;
+  $("fun").textContent = love > 100000 ? "The meter broke. Too much love. 💥" : "My love for you: " + love + "%";
+  shower("💕");
+};
+const COUPONS = ["One movie night, you pick.", "One dessert date on me.", "One very long hug.", "You win one argument, no questions asked.", "One walk, holding hands.", "Your favourite snack, delivered by me."];
+$("coupon").onclick = () => { $("fun").textContent = "🎟️ " + COUPONS[Math.floor(Math.random()*COUPONS.length)] + " Screenshot it!"; };
+document.querySelectorAll("[data-note]").forEach(b => b.onclick = () => $("note").textContent = b.dataset.note);
+$("heart").onclick = () => {
+  if (++caught >= 5) {
+    $("score").textContent = "You caught it. It was yours anyway. Prize: one kiss 💋";
+    caught = 0; shower("💖"); return;
+  }
+  $("score").textContent = caught + " of 5";
+  $("heart").style.left = Math.random()*80 + "%"; $("heart").style.top = Math.random()*75 + "%";
+};
+
+// The runaway "No" button
+function dodge() { $("no").style.left = Math.random()*70 + "%"; $("no").style.top = Math.random()*65 + "%"; }
+$("no").onpointerenter = dodge;
+$("no").onclick = dodge;
+$("yes").onclick = () => {
+  $("question").textContent = "Best answer ever. I love you! ❤️";
+  $("ask").style.display = "none";
+  celebrate();
+  $("title").textContent = "Happy New Year!";
+};
+</script>
+</body>
+</html>
